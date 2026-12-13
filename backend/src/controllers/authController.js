@@ -5,6 +5,7 @@ const { asyncHandler } = require('../utils/asyncHandler')
 const secretKey = process.env.JWT_SECRET
 const { AppError } = require('../utils/AppError')
 const { sendOtpEmail } = require('../utils/sendEmail');
+const crypto = require('crypto')
 
 const saltRounds = 10
 
@@ -40,9 +41,9 @@ const register = asyncHandler(async (req, res) => {
         }
     }
     const hashedPassword = await createHash(password, saltRounds)
-
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpCode = generateOtp()
     const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
+    const otpHash = await createHash(otpCode, saltRounds);
     if (haveUser) {
         await prisma.user.update({
             where: { email },
@@ -53,8 +54,9 @@ const register = asyncHandler(async (req, res) => {
                 'email': email,
                 'location': location,
                 'role': 'USER',
-                otpCode,
-                otpExpiresAt
+                otpCode: otpHash,
+                otpExpiresAt,
+                otpAttemptsCount: 0
             }
         })
     } else {
@@ -66,8 +68,9 @@ const register = asyncHandler(async (req, res) => {
                 'email': email,
                 'location': location,
                 'role': 'USER',
-                otpCode,
-                otpExpiresAt
+                otpCode: otpHash,
+                otpExpiresAt,
+                otpAttemptsCount: 0
             }
         })
     }
@@ -118,7 +121,8 @@ const login = asyncHandler(async (req, res) => {
 
 const verifyOtp = asyncHandler(async (req, res) => {
     const { email, otpCode } = req.body;
-    const user = await findUserByEmail(email);
+    let user = await findUserByEmail(email);
+
     if (!user) {
         throw new AppError('User not found', 404);
     }
@@ -127,13 +131,28 @@ const verifyOtp = asyncHandler(async (req, res) => {
         throw new AppError('User is already verified', 400);
     }
 
+    user = await prisma.user.update({
+        where: { email },
+        data: { otpAttemptsCount: { increment: 1 } }
+    });
+
     if (new Date() > user.otpExpiresAt) {
         throw new AppError('OTP code has expired', 400);
     }
 
-    if (user.otpCode !== otpCode) {
+    if (user.otpAttemptsCount > 5) {
+        throw new AppError('Maximum OTP attempts exceeded. Please request a new OTP.', 400);
+    }
+
+    if (!user.otpCode) {
+        throw new AppError('OTP code not found. Please request a new OTP.', 400);
+    }
+
+    if (!await compareHash(otpCode, user.otpCode)) {
         throw new AppError('Invalid OTP code', 400);
     }
+
+
 
 
 
@@ -173,12 +192,13 @@ const resendOtp = asyncHandler(async (req, res) => {
         throw new AppError('User is already verified', 400);
     }
 
-    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const otpCode = generateOtp()
+    const otpHash = await createHash(otpCode, saltRounds);
     const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
     await prisma.user.update({
         where: { email },
-        data: { otpCode, otpExpiresAt }
+        data: { otpCode: otpHash, otpExpiresAt, otpAttemptsCount: 0 }
     });
 
     await sendOtpEmail(email, otpCode);
@@ -189,4 +209,8 @@ const resendOtp = asyncHandler(async (req, res) => {
 })
 
 
-module.exports = { register, login, verifyOtp, resendOtp }
+const generateOtp = () => {
+    return crypto.randomInt(0, 1000000).toString().padStart(6, '0');
+}
+
+module.exports = { register, login, verifyOtp, resendOtp, generateOtp }

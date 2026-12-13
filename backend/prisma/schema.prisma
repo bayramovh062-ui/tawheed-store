@@ -50,6 +50,7 @@ model User {
   isVerified Boolean @default(false) 
   otpCode String?
   otpExpiresAt DateTime?
+  otpAttemptsCount Int @default(0)
 }
 
 model Category {
