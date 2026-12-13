@@ -151,7 +151,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
     return res.status(200).json({
         message: 'Email verified successfully',
         token: token,
-        user: {
+        data: {
             id: updatedUser.id,
             email: updatedUser.email,
             name: updatedUser.name,

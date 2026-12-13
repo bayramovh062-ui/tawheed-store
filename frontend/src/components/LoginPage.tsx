@@ -6,11 +6,14 @@ import { useDispatch } from 'react-redux'
 import { fetchLoginResult } from '../redux/slice/authSlice'
 import type { AppDispatch } from '../redux/store'
 import { loginSchema } from '../schemas/loginSchema'
-
+import { Alert } from '@mui/material'
+import ErrorIcon from '@mui/icons-material/Error';
+import React from 'react'
 function LoginPage() {
 
     const navigate = useNavigate()
     const dispatch = useDispatch<AppDispatch>()
+    const [error, setError] = React.useState<string | null>(null)
 
     const formik = useFormik({
         initialValues: {
@@ -20,18 +23,24 @@ function LoginPage() {
         validationSchema: loginSchema,
         onSubmit: async (values) => {
             try {
-                const result = await dispatch(fetchLoginResult(values)).unwrap()
+                var result = await dispatch(fetchLoginResult(values)).unwrap()
                 navigate('/')
                 console.log("success")
-            } catch (error) {
+            } catch (error: any) {
+                setError(error || 'An error occurred while login')
+                setTimeout(() => {
+                    setError(null)
+                }, 2000)
                 console.log(error)
             }
         }
     })
     return (
         <div className='register-login-wrapper'>
+
             <div className="register-login-container">
                 <form className='register-login-form' style={{ height: '450px' }} onSubmit={formik.handleSubmit}>
+                    {error && <Alert variant="filled" severity="error" sx={{ gap: '10px' }}><ErrorIcon />{error}</Alert>}
                     <h2 >Login</h2>
                     <div style={{ display: 'flex', gap: '14px', flexDirection: 'column', alignItems: 'center' }}>
                         <TextField sx={{ width: '70%' }}

@@ -111,7 +111,8 @@ const authSlice = createSlice({
             .addCase(fetchLoginResult.fulfilled, (state, action) => {
                 state.loading = false
                 state.token = action.payload.token
-                state.user = action.payload.user
+                state.user = action.payload.data
+                state.email = action.payload.data.email
             })
             .addCase(fetchLoginResult.rejected, (state, action) => {
                 state.loading = false
@@ -136,7 +137,7 @@ const authSlice = createSlice({
             .addCase(fetchVerifyOtpResult.fulfilled, (state, action) => {
                 state.loading = false
                 state.token = action.payload.token
-                state.user = action.payload.user
+                state.user = action.payload.data
             })
             .addCase(fetchVerifyOtpResult.rejected, (state, action) => {
                 state.loading = false
