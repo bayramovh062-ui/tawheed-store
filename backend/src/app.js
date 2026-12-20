@@ -31,7 +31,4 @@ app.get('/', (req, res) => {
 
 app.use(globalErrorMiddleware)
 
-const PORT = process.env.PORT || 5000
-app.listen(PORT, () => {
-    console.log("server is working on http://localhost:5000")
-})
+module.exports = app
