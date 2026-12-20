@@ -92,6 +92,15 @@ export const fetchVerifyOtpResult = createAsyncThunk('post/verify-otp', async (v
     }
 })
 
+export const fetchResendOtp = createAsyncThunk('post/resend-otp', async (email: string, { rejectWithValue }) => {
+    try {
+        const response = await axios.post(`http://localhost:5000/api/auth/resend-otp`, { email })
+        return response.data
+    } catch (error: any) {
+        return rejectWithValue(error.response?.data?.message || 'An error occurred while resending OTP')
+    }
+})
+
 const authSlice = createSlice({
     name: "auth",
     initialState: authState,
@@ -140,6 +149,17 @@ const authSlice = createSlice({
                 state.user = action.payload.data
             })
             .addCase(fetchVerifyOtpResult.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.payload as string
+            })
+            .addCase(fetchResendOtp.pending, (state) => {
+                state.loading = true
+                state.error = null
+            })
+            .addCase(fetchResendOtp.fulfilled, (state) => {
+                state.loading = false
+            })
+            .addCase(fetchResendOtp.rejected, (state, action) => {
                 state.loading = false
                 state.error = action.payload as string
             })
