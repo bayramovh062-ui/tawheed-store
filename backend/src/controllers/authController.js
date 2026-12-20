@@ -45,15 +45,10 @@ const register = asyncHandler(async (req, res) => {
     const otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
     const otpHash = await createHash(otpCode, saltRounds);
     if (haveUser) {
+
         await prisma.user.update({
             where: { email },
             data: {
-                'name': name,
-                'last_name': last_name,
-                'password': hashedPassword,
-                'email': email,
-                'location': location,
-                'role': 'USER',
                 otpCode: otpHash,
                 otpExpiresAt,
                 otpAttemptsCount: 0
@@ -137,10 +132,18 @@ const verifyOtp = asyncHandler(async (req, res) => {
     });
 
     if (new Date() > user.otpExpiresAt) {
+        await prisma.user.update({
+            where: { email },
+            data: { otpCode: null, otpExpiresAt: null }
+        });
         throw new AppError('OTP code has expired', 400);
     }
 
     if (user.otpAttemptsCount > 5) {
+        await prisma.user.update({
+            where: { email },
+            data: { otpCode: null, otpExpiresAt: null }
+        });
         throw new AppError('Maximum OTP attempts exceeded. Please request a new OTP.', 400);
     }
 
