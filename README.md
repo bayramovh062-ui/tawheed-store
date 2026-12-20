@@ -160,6 +160,7 @@ Create `backend/.env`. Do not commit this file; it is listed in `.gitignore`.
 | `JWT_SECRET` | Yes | Secret used to sign JWTs. The server refuses to start without it. Generate one with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `EMAIL_USER` | Yes | Gmail address used to send OTP emails |
 | `EMAIL_PASS` | Yes | Gmail App Password for that account (not your regular password) |
+| `ADMIN_PHONE` | For card payments | Admin phone number in international format without `+` (e.g. `994501234567`). Used to build the WhatsApp payment link at checkout when the payment method is `CARD` |
 | `PORT` | No | API port, defaults to `5000` |
 
 ---
