@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import '../css/verifyOtp.css'
 import { MuiOtpInput } from 'mui-one-time-password-input'
 import { Button } from '@mui/material'
@@ -24,9 +24,15 @@ function VerifyOtpPage() {
             if (verifyResult.token) {
                 navigate('/')
             } else {
-                <Alert severity="error">
-                    Invalid OTP. Please try again.
-                </Alert>
+                if (verifyResult.message === 'Too many requests from this IP, please try again after 15 minutes.') {
+                    <Alert severity="error">
+                        Too many requests. Please try again after 15 minutes.
+                    </Alert>
+                } else {
+                    <Alert severity="error">
+                        Invalid OTP. Please try again.
+                    </Alert>
+                }
             }
         } catch (error) {
             console.error('Error occurred while verifying OTP:', error)
