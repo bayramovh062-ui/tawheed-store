@@ -1,10 +1,11 @@
 const validationMiddleware = (schema) => (req, res, next) => {
     try {
-        schema.parse({
+        const parsedData = schema.parse({
             body: req.body || {},
             params: req.params || {},
             query: req.query || {}
         })
+        req.body = { ...req.body, ...parsedData.body }
         next()
     } catch (error) {
         next(error)

@@ -62,3 +62,30 @@ describe('POST /api/auth/register', () => {
         expect(await bcrypt.compare(newUser.password, stored.password)).toBe(true)
     })
 })
+
+describe('TAW-9 validation', () => {
+    const register = (data) =>
+        request(app).post('/api/auth/register').send({ ...newUser, ...data })
+
+    test('rejects an invalid email', async () => {
+        const res = await register({ email: 'abc' })
+        expect(res.status).toBe(400)
+        expect(res.body.message).toBe('validation error')
+    })
+
+    test('normalizes an uppercase email and allows lowercase login', async () => {
+        await register({ email: '  TEST@Example.com ' })
+        expect(fakePrisma.getUsers()[0].email).toBe('test@example.com')
+        fakePrisma.getUsers()[0].isVerified = true
+
+        const res = await request(app)
+            .post('/api/auth/login')
+            .send({ email: 'test@example.com', password: newUser.password })
+        expect(res.status).toBe(200)
+    })
+
+    test('rejects a password longer than 72 bytes', async () => {
+        const res = await register({ password: 'a'.repeat(73) })
+        expect(res.status).toBe(400)
+    })
+})

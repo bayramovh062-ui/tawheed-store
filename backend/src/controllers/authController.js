@@ -33,7 +33,8 @@ const createPayload = (id, email, role) => {
 }
 
 const register = asyncHandler(async (req, res) => {
-    const { email, password, name, last_name, location } = req.body
+    const { password, name, last_name, location } = req.body
+    const email = req.body.email.toLowerCase().trim()
     const haveUser = await findUserByEmail(email)
     if (haveUser) {
         if (haveUser.isVerified) {
@@ -79,7 +80,9 @@ const register = asyncHandler(async (req, res) => {
 })
 
 const login = asyncHandler(async (req, res) => {
-    const { email, password } = req.body
+    const { password } = req.body
+    const email = req.body.email.toLowerCase().trim()
+
     const user = await findUserByEmail(email)
     if (!user) {
         throw new AppError('Invalid email or password', 400)
@@ -115,7 +118,9 @@ const login = asyncHandler(async (req, res) => {
 })
 
 const verifyOtp = asyncHandler(async (req, res) => {
-    const { email, otpCode } = req.body;
+    const { otpCode } = req.body;
+    const email = req.body.email.toLowerCase().trim()
+
     let user = await findUserByEmail(email);
 
     if (!user) {
@@ -185,7 +190,7 @@ const verifyOtp = asyncHandler(async (req, res) => {
 })
 
 const resendOtp = asyncHandler(async (req, res) => {
-    const { email } = req.body;
+    const email = req.body.email.toLowerCase().trim();
     const user = await findUserByEmail(email);
     if (!user) {
         throw new AppError('User not found', 404);
