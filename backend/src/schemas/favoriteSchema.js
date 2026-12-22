@@ -1,9 +1,15 @@
 const { default: z } = require("zod");
 
-const getFavoriteByIdSchema = z.object({
+const getAndDeleteFavoriteByIdSchema = z.object({
     params: z.object({
         id: z.string().regex(/^\d+$/)
     })
 })
 
-module.exports = { getFavoriteByIdSchema }
+const postFavoriteSchema = z.object({
+    body: z.object({
+        product_id: z.number().int().positive()
+    })
+})
+
+module.exports = { getAndDeleteFavoriteByIdSchema, postFavoriteSchema }
