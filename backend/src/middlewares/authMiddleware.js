@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken')
 const { asyncHandler } = require('../utils/asyncHandler')
 const { AppError } = require('../utils/AppError')
-const secretKey = process.env.JWT_SECRET
+const env = require('../config/env')
+const secretKey = env.JWT_SECRET
 
 const authenticateToken = asyncHandler(async (req, res, next) => {
     if (!req.headers['authorization']) {

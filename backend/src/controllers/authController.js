@@ -1,8 +1,9 @@
 const prisma = require('../config/prisma')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
+const env = require('../config/env')
 const { asyncHandler } = require('../utils/asyncHandler')
-const secretKey = process.env.JWT_SECRET
+const secretKey = env.JWT_SECRET
 const { AppError } = require('../utils/AppError')
 const { sendOtpEmail } = require('../utils/sendEmail');
 const crypto = require('crypto')

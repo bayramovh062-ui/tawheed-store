@@ -1,4 +1,3 @@
-require('dotenv').config()
 const express = require("express")
 const cors = require('cors')
 const authRoutes = require('./routes/authRoutes')
@@ -8,12 +7,10 @@ const cartRoutes = require('./routes/cartRoutes')
 const orderRoutes = require('./routes/orderRoutes')
 const favoriteRoute = require('./routes/favoriteRoute')
 const { globalErrorMiddleware } = require("./middlewares/errorMiddleware")
+require('./config/env')
 
 
-if (!process.env.JWT_SECRET) {
-    console.log("FATAL ERROR: JWT_SECRET could'nt found in .env")
-    process.exit(1)
-}
+
 const app = express()
 
 app.use(cors())

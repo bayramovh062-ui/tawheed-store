@@ -1,16 +1,18 @@
 const nodemailer = require('nodemailer')
+const env = require('../config/env')
+
 
 const transporter = nodemailer.createTransport({
     service: 'gmail',
     auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
+        user: env.EMAIL_USER,
+        pass: env.EMAIL_PASS
     }
 })
 
 const sendOtpEmail = async (toEmail, otp) => {
     const mailOptions = {
-        from: `"tawheed store app" <${process.env.EMAIL_USER}>`,
+        from: `"tawheed store app" <${env.EMAIL_USER}>`,
         to: toEmail,
         subject: "Account verified code (OTP)",
         html: `

@@ -1,5 +1,7 @@
 const prisma = require('../config/prisma')
 const { asyncHandler } = require('../utils/asyncHandler')
+const env = require('../config/env')
+
 
 const checkOut = asyncHandler(async (req, res) => {
     const { payment_method, delivery_location, contact_phone } = req.body
@@ -29,7 +31,7 @@ const checkOut = asyncHandler(async (req, res) => {
         where: { id: userOrder.id }
     })
     if (payment_method === "CARD") {
-        const adminPhone = process.env.ADMIN_PHONE
+        const adminPhone = env.ADMIN_PHONE
         const text = `Salam, mən ${updatedOrder.id} nömrəli sifarişin ödənişini kartla etmək istəyirəm. Məbləğ: ${updatedOrder.total_amount} AZN.`
         const whatsappLink = `https://wa.me/${adminPhone}?text=${encodeURIComponent(text)}`
         return res.status(200).json({

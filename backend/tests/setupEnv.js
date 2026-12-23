@@ -1,1 +1,5 @@
+process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test'
+process.env.EMAIL_USER = 'test@example.com'
+process.env.EMAIL_PASS = 'test-pass'
+process.env.ADMIN_PHONE = '994501234567'
 process.env.JWT_SECRET = 'test-secret'
