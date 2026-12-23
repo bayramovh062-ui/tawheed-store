@@ -51,6 +51,8 @@ model User {
   otpCode String?
   otpExpiresAt DateTime?
   otpAttemptsCount Int @default(0)
+  loginAttemptCount Int @default(0)
+  lockUntil DateTime?
 }
 
 model Category {

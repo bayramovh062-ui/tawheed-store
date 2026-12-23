@@ -8,6 +8,8 @@ const { sendOtpEmail } = require('../utils/sendEmail');
 const crypto = require('crypto')
 
 const saltRounds = 10
+const dummyHash = bcrypt.hashSync('dummy-password', saltRounds)
+
 
 const createHash = async (password, saltCount) => {
     return await bcrypt.hash(password, saltCount)
@@ -83,19 +85,42 @@ const login = asyncHandler(async (req, res) => {
     const { password } = req.body
     const email = req.body.email.toLowerCase().trim()
 
-    const user = await findUserByEmail(email)
+    let user = await findUserByEmail(email)
     if (!user) {
+        await compareHash(password, dummyHash) // Dummy hash comparison to mitigate timing attacks
         throw new AppError('Invalid email or password', 400)
     }
 
+    if (user.lockUntil) {
+        if (new Date() < user.lockUntil) {
+            throw new AppError('Account is temporarily locked due to multiple failed login attempts. Please try again later.', 403);
+        } else {
+            user = await prisma.user.update({
+                where: { email },
+                data: { lockUntil: null, loginAttemptCount: 0 }
+            });
+        }
+
+    }
+
+
+
+
+    if (!await compareHash(password, user.password)) {
+        const updated = await prisma.user.update({
+            where: { email },
+            data: { loginAttemptCount: { increment: 1 } }
+        })
+        if (updated.loginAttemptCount >= 5) {   // bu, 5-ci səhv idisə
+            await prisma.user.update({
+                where: { email },
+                data: { lockUntil: new Date(Date.now() + 15 * 60 * 1000) }
+            })
+        }
+        throw new AppError('Invalid email or password', 400)
+    }
     if (!user.isVerified) {
         throw new AppError('Please verify your email address before logging in', 403);
-    }
-
-    const hash = user.password
-    if (!await compareHash(password, hash)) {
-        throw new AppError('Invalid email or password', 400)
-
     }
     const payload = createPayload(user.id, user.email, user.role)
     const options = {
@@ -103,6 +128,10 @@ const login = asyncHandler(async (req, res) => {
     }
     const token = jwt.sign(payload, secretKey, options)
 
+    await prisma.user.update({
+        where: { email },
+        data: { loginAttemptCount: 0, lockUntil: null }
+    });
     return res.status(200).json({
         "message": "Login succesfull",
         "token": token,
@@ -112,7 +141,7 @@ const login = asyncHandler(async (req, res) => {
             name: user.name,
             last_name: user.last_name,
             role: user.role,
-            location: user.location
+            location: user.location,
         }
     })
 })

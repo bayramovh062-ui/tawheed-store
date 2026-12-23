@@ -13,6 +13,8 @@ const user = {
             otpCode: null,
             otpExpiresAt: null,
             otpAttemptsCount: 0,
+            loginAttemptCount: 0,
+            lockUntil: null,
             role: 'USER',
             location: null,
             ...data,
