@@ -75,16 +75,34 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
             "message": `We couldn't found any order with this ${id} id in database`
         })
     }
+
+    const allowedTransitions = {
+        PROCESSING: ['PAID', 'CANCELLED'],
+        PAID: ['SHIPPED', 'CANCELLED'],
+        SHIPPED: ['DELIVERED'],
+    }
+
+    const allowed = allowedTransitions[order.status] || []
+
+    if (!allowed.includes(status)) {
+        const message = allowed.length === 0
+            ? `You can't update status of ${order.status} order`
+            : `Invalid status update for ${order.status} order. You can only update status to ${allowed.join(' or ')}`
+        return res.status(400).json({ message })
+    }
     const updatedOrder = await prisma.order.update({
         where: { id },
         data: {
-            status
+            status,
+            updated_at: new Date()
         }
     })
 
     return res.status(200).json({
-        "message": `updated order's status from ${order.status} to ${updatedOrder.status} with succesfully`
-    })
+        "message": `updated order's status from ${order.status} to ${updatedOrder.status} with succesfully`,
+        "order": updatedOrder
+    }
+    )
 })
 
 const getUserOrderHistory = asyncHandler(async (req, res) => {
