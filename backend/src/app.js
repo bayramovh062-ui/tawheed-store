@@ -6,6 +6,7 @@ const productRoutes = require('./routes/productRoutes')
 const cartRoutes = require('./routes/cartRoutes')
 const orderRoutes = require('./routes/orderRoutes')
 const favoriteRoute = require('./routes/favoriteRoute')
+const { AppError } = require("./utils/AppError")
 const { globalErrorMiddleware } = require("./middlewares/errorMiddleware")
 require('./config/env')
 
@@ -24,6 +25,10 @@ app.use('/api/favorites', favoriteRoute)
 
 app.get('/', (req, res) => {
     res.send('server working with succesfully')
+})
+
+app.use((req, res, next) => {
+    next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404))
 })
 
 app.use(globalErrorMiddleware)

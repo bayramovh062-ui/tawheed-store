@@ -3,6 +3,11 @@ const { ZodError } = require("zod");
 const globalErrorMiddleware = (err, req, res, next) => {
     let statusCode = err.statusCode || 500;
     let message = err.message || "Internal Server Error";
+
+    if (statusCode >= 500) {
+        message = "Internal Server Error"
+    }
+
     let errors = undefined
 
     if (err instanceof ZodError) {
@@ -29,7 +34,9 @@ const globalErrorMiddleware = (err, req, res, next) => {
         statusCode = 400;
         message = "Duplicate field value entered";
     }
-    console.log(JSON.stringify(err, null, 2))
+    if (statusCode >= 500) {
+        console.error(err)
+    }
     return res.status(statusCode).json({
         status: statusCode >= 500 ? 'error' : 'fail',
         message,

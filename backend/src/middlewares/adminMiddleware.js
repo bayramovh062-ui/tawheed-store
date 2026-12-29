@@ -1,12 +1,12 @@
+const { AppError } = require("../utils/AppError")
+
 const authorizeAdmin = (req, res, next) => {
     if (req.user) {
         if (req.user.role === "ADMIN") {
             return next()
         }
     }
-    return res.status(403).json({
-        "message": "Access denied. Admin resources only"
-    })
+    return next(new AppError("You are not authorized to access this route", 403))
 }
 
 module.exports = { authorizeAdmin }

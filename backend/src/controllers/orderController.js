@@ -106,9 +106,7 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
         where: { id }
     })
     if (!order) {
-        return res.status(404).json({
-            "message": `We couldn't found any order with this ${id} id in database`
-        })
+        throw new AppError(`Order with id ${id} not found`, 404)
     }
 
     const allowedTransitions = {
@@ -123,7 +121,7 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
         const message = allowed.length === 0
             ? `You can't update status of ${order.status} order`
             : `Invalid status update for ${order.status} order. You can only update status to ${allowed.join(' or ')}`
-        return res.status(400).json({ message })
+        throw new AppError(message, 400)
     }
     const updatedOrder = await prisma.order.update({
         where: { id },
