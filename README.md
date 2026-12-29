@@ -161,6 +161,7 @@ Create `backend/.env`. Do not commit this file; it is listed in `.gitignore`.
 | `EMAIL_USER` | Yes | Gmail address used to send OTP emails |
 | `EMAIL_PASS` | Yes | Gmail App Password for that account (not your regular password) |
 | `ADMIN_PHONE` | For card payments | Admin phone number in international format without `+` (e.g. `994501234567`). Used to build the WhatsApp payment link at checkout when the payment method is `CARD` |
+| `CLIENT_URL` | No | The frontend origin that is allowed to call the API (CORS). Defaults to `http://localhost:5173`. Set it to your deployed frontend URL in production |
 | `PORT` | No | API port, defaults to `5000` |
 
 ---
@@ -190,6 +191,7 @@ Registering again with an email that belongs to an **unverified** account does n
   | `POST /api/auth/verify-otp` | 15 requests / 15 min / IP |
   | `POST /api/auth/resend-otp` | 15 requests / 15 min / IP |
 
+- **HTTP hardening:** `helmet` sets security headers and hides `X-Powered-By`, CORS only allows the configured frontend origin, and JSON request bodies are limited to 300 KB.
 - **Validation:** every request body, query and params object goes through Zod schemas.
 - **Authorization:** protected routes verify the JWT; admin routes additionally check the user's role.
 - **Secrets** live in environment variables and are excluded from version control.
