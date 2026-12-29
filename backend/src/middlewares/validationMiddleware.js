@@ -5,7 +5,8 @@ const validationMiddleware = (schema) => (req, res, next) => {
             params: req.params || {},
             query: req.query || {}
         })
-        req.body = { ...req.body, ...parsedData.body }
+        // Express 5: req.query is read-only, so the parsed (typed) result is kept here
+        req.validated = parsedData
         next()
     } catch (error) {
         next(error)

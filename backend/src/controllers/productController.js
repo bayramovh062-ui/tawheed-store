@@ -25,32 +25,39 @@ const createProduct = asyncHandler(async (req, res) => {
 }
 )
 
-const getAllProducts = asyncHandler(async (req, res) => {
-    const { page, limit, search, categoryId, minPrice, maxPrice } = req.query
-    const where = {}
-    const pageNum = Number(page) || 1
-    const limitNum = Number(limit) || 10
-    const skip = (pageNum - 1) * limitNum
+// Always a fixed order, so a product cannot show up on two pages or get lost between them.
+// The last key (id) breaks ties between products that are equal in the first key.
+const PRODUCT_ORDER_BY = {
+    newest: [{ created_at: 'desc' }, { id: 'desc' }],
+    price_asc: [{ price: 'asc' }, { id: 'desc' }],
+    price_desc: [{ price: 'desc' }, { id: 'desc' }]
+}
 
-    where.is_active = true
+const getAllProducts = asyncHandler(async (req, res) => {
+    // Already validated and converted to numbers by productQuerySchema (see validationMiddleware)
+    const { page, limit, search, categoryId, minPrice, maxPrice, sort } = req.validated.query
+    const where = { is_active: true }
+    const skip = (page - 1) * limit
+
     if (search) {
         where.title = { contains: search, mode: 'insensitive' }
     }
 
-    if (categoryId) {
-        where.category_id = Number(categoryId)
+    if (categoryId !== undefined) {
+        where.category_id = categoryId
     }
 
-    if (minPrice || maxPrice) {
+    if (minPrice !== undefined || maxPrice !== undefined) {
         where.price = {}
-        if (minPrice) where.price.gte = Number(minPrice)
-        if (maxPrice) where.price.lte = Number(maxPrice)
+        if (minPrice !== undefined) where.price.gte = minPrice
+        if (maxPrice !== undefined) where.price.lte = maxPrice
     }
     const [products, totalProducts] = await Promise.all([prisma.product.findMany({
         include: { category: true },
         where,
+        orderBy: PRODUCT_ORDER_BY[sort],
         skip,
-        take: limitNum
+        take: limit
 
     }), prisma.product.count({
         where
@@ -60,9 +67,9 @@ const getAllProducts = asyncHandler(async (req, res) => {
         products,
         pagination: {
             total: totalProducts,
-            page: pageNum,
-            limit: limitNum,
-            totalPages: Math.ceil(totalProducts / limitNum)
+            page,
+            limit,
+            totalPages: Math.ceil(totalProducts / limit)
         }
     })
 
