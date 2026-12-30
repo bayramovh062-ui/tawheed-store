@@ -75,7 +75,9 @@ tawheed-store/
 │   │   └── utils/                 # AppError, asyncHandler, createLimiter, sendEmail
 │   └── tests/                     # Jest + Supertest tests and helpers
 ├── frontend/
+│   ├── .env.example               # Frontend environment variables template
 │   └── src/
+│       ├── api/                   # Central Axios client
 │       ├── components/            # Pages and UI components
 │       ├── redux/                 # Store and slices
 │       ├── schemas/               # Form validation (Yup)
@@ -128,12 +130,13 @@ In a second terminal:
 ```bash
 cd frontend
 npm install
+cp .env.example .env
 npm run dev
 ```
 
 The app runs on `http://localhost:5173` (Vite default).
 
-> **Note:** the frontend currently calls the API at `http://localhost:5000`, so keep the backend on port 5000 (the default) during development.
+> **Note:** the frontend reads the API base URL from `VITE_API_URL` (default `http://localhost:5000/api`). If the backend runs elsewhere, change it in `frontend/.env` and restart the dev server.
 
 ### Useful scripts
 
@@ -163,6 +166,14 @@ Create `backend/.env`. Do not commit this file; it is listed in `.gitignore`.
 | `ADMIN_PHONE` | For card payments | Admin phone number in international format without `+` (e.g. `994501234567`). Used to build the WhatsApp payment link at checkout when the payment method is `CARD` |
 | `CLIENT_URL` | No | The frontend origin that is allowed to call the API (CORS). Defaults to `http://localhost:5173`. Set it to your deployed frontend URL in production |
 | `PORT` | No | API port, defaults to `5000` |
+
+### Frontend
+
+Copy `frontend/.env.example` to `frontend/.env`.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | No | API base URL, including `/api`. Defaults to `http://localhost:5000/api` |
 
 ---
 
@@ -285,7 +296,6 @@ Each test starts from a clean state, so tests are independent of each other.
 - Per-account login lockout and a uniform login error message to reduce account enumeration
 - Refresh tokens; the user object is currently re-fetched only at login or OTP verification, so after a page reload the token persists but the user data and the OTP page's email do not
 - Favorites page UI
-- Move the API base URL into a frontend environment variable
 - CI pipeline that runs the test suite on every push
 
 ---
