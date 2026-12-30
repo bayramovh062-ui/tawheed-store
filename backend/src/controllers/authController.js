@@ -104,9 +104,6 @@ const login = asyncHandler(async (req, res) => {
 
     }
 
-
-
-
     if (!await compareHash(password, user.password)) {
         const updated = await prisma.user.update({
             where: { email },
@@ -246,9 +243,26 @@ const resendOtp = asyncHandler(async (req, res) => {
     });
 })
 
+const me = asyncHandler(async (req, res) => {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } })
+    if (!user || !user.isVerified) {
+        throw new AppError('User not found', 401)
+    }
+    return res.status(200).json({
+        message: "user data found succesfully",
+        "data": {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            last_name: user.last_name,
+            role: user.role,
+            location: user.location,
+        }
+    })
+})
 
 const generateOtp = () => {
     return crypto.randomInt(0, 1000000).toString().padStart(6, '0');
 }
 
-module.exports = { register, login, verifyOtp, resendOtp, generateOtp }
+module.exports = { register, login, verifyOtp, resendOtp, generateOtp, me }

@@ -1,6 +1,6 @@
 const express = require('express')
 const router = express.Router()
-const { register, login, verifyOtp, resendOtp } = require('../controllers/authController')
+const { register, login, verifyOtp, resendOtp, me } = require('../controllers/authController')
 const { authenticateToken } = require('../middlewares/authMiddleware')
 const { limiter } = require('../middlewares/loginLimiter')
 const { limiter: registerLimiter } = require('../middlewares/registerLimiter')
@@ -20,4 +20,5 @@ router.get('/profile', authenticateToken, (req, res) => {
 })
 router.post('/verify-otp', otpVerifyLimiter, validationMiddleware(verifyOtpSchema), verifyOtp)
 router.post('/resend-otp', otpResendLimiter, validationMiddleware(resendOtpSchema), resendOtp)
+router.get('/me', authenticateToken, me)
 module.exports = router

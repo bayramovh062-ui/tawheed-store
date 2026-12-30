@@ -4,7 +4,8 @@ let nextId = 1
 const clone = (u) => (u ? { ...u } : null)
 
 const user = {
-    findUnique: async ({ where }) => clone(users.find((u) => u.email === where.email)),
+    findUnique: async ({ where }) =>
+        clone(users.find((u) => (where.id !== undefined ? u.id === where.id : u.email === where.email))),
 
     create: async ({ data }) => {
         const newUser = {
