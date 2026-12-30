@@ -46,6 +46,7 @@ export interface registerDataCredentials {
     location?: string
 }
 
+
 export const fetchLoginResult = createAsyncThunk('post/login', async (credentials: loginCredentials, { rejectWithValue }) => {
     try {
         const response = await api.post('/auth/login', credentials)
@@ -125,6 +126,8 @@ const authSlice = createSlice({
         logout: (state) => {
             state.token = null
             state.user = null
+            state.email = null
+            state.error = null
             localStorage.removeItem('token')
         }
     },

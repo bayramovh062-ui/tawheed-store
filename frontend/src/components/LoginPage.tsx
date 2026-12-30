@@ -23,7 +23,7 @@ function LoginPage() {
         validationSchema: loginSchema,
         onSubmit: async (values) => {
             try {
-                var result = await dispatch(fetchLoginResult(values)).unwrap()
+                const result = await dispatch(fetchLoginResult(values)).unwrap()
                 navigate('/')
                 console.log("success")
             } catch (error: any) {
