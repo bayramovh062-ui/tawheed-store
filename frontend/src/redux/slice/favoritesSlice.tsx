@@ -24,7 +24,7 @@ export const favoriteState: favoriteStateType = {
 
 export const fetchFavorites = createAsyncThunk('get/favorites', async (userId: number, { rejectWithValue }) => {
     try {
-        const response = await api.get(`api/favorites/${userId}`)
+        const response = await api.get(`/favorites/${userId}`)
         return response.data.favorites
     } catch (error: any) {
         return rejectWithValue(error.response?.data?.message || 'An error occuried while getting favorites')

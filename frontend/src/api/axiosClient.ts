@@ -8,7 +8,7 @@ const api = axios.create({
     },
 });
 
-const allowList = ['/auth/login', '/', '/auth/register']
+const allowList = ['/auth/login', '/auth/register']
 
 api.interceptors.request.use(
     (config) => {
@@ -26,7 +26,7 @@ api.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401 && !allowList.includes(error.config?.url)) {
             localStorage.removeItem('token')
-            window.location.href = '/auth/login'
+            window.location.href = '/login'
         }
         return Promise.reject(error)
     }

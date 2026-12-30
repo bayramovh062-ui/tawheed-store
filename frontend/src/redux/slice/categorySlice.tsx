@@ -22,7 +22,7 @@ const initialState: categoryStateType = {
 
 export const fetchCategoriesFromBackend = createAsyncThunk('category/getCategories', async (_, { rejectWithValue }) => {
     try {
-        const response = await api.get('api/categories')
+        const response = await api.get('/categories')
         return response.data.categories
     } catch (err: any) {
         return rejectWithValue(err.response?.data?.message || 'An error occuried while getting categories')

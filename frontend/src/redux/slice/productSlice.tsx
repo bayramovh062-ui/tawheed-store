@@ -27,7 +27,7 @@ const initialState: productStateType = {
 
 export const fetchProducts = createAsyncThunk('get/prodcuts', async (_, { rejectWithValue }) => {
     try {
-        const response = await api.get('api/products')
+        const response = await api.get('/products')
         return response.data.products
     } catch (error: any) {
         return rejectWithValue(error.response?.data?.message || 'An error occuried while getting products')
