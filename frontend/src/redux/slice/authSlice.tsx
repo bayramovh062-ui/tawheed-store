@@ -25,15 +25,17 @@ export interface loginAuthStateType {
     user: user | null,
     loading: boolean,
     error: string | null,
-    email: string | null
+    email: string | null,
+    authChecked: boolean
 }
 
 export const authState: loginAuthStateType = {
     token: localStorage.getItem('token') || null,
     user: null,
     error: null,
-    email: null,
-    loading: false
+    email: sessionStorage.getItem('otpEmail'),
+    loading: false,
+    authChecked: !localStorage.getItem('token')
 }
 
 export interface registerDataCredentials {
@@ -60,6 +62,17 @@ export const fetchLoginResult = createAsyncThunk('post/login', async (credential
     }
 })
 
+export const fetchGetMeResult = createAsyncThunk('get/me', async (nothing: string, { rejectWithValue }) => {
+    try {
+        const response = await api.get('/auth/me')
+        return response.data
+    } catch (error: any) {
+        return rejectWithValue(
+            error.response?.data?.message || 'An error occuried while getting data'
+        )
+    }
+})
+
 export const fetchRegisterResult = createAsyncThunk('post/register', async (registerData: registerDataCredentials, { rejectWithValue, }) => {
     try {
 
@@ -70,6 +83,7 @@ export const fetchRegisterResult = createAsyncThunk('post/register', async (regi
             password: registerData.password
         }
         const response = await api.post('/auth/register', registerDetails)
+        sessionStorage.setItem('otpEmail', response.data.email)
         return response.data
 
     } catch (error: any) {
@@ -84,10 +98,11 @@ export interface verifyOtpCredentials {
 
 export const fetchVerifyOtpResult = createAsyncThunk('post/verify-otp', async (verifyOtpData: verifyOtpCredentials, { rejectWithValue }) => {
     try {
-        const response = await api.post(`auth/verify-otp`, verifyOtpData)
+        const response = await api.post(`/auth/verify-otp`, verifyOtpData)
         if (response.data.token) {
             localStorage.setItem('token', response.data.token)
         }
+        sessionStorage.removeItem('otpEmail')
         return response.data
     } catch (error: any) {
         return rejectWithValue(error.response?.data?.message || 'An error occuried while verifying OTP')
@@ -96,7 +111,7 @@ export const fetchVerifyOtpResult = createAsyncThunk('post/verify-otp', async (v
 
 export const fetchResendOtp = createAsyncThunk('post/resend-otp', async (email: string, { rejectWithValue }) => {
     try {
-        const response = await api.post(`auth/resend-otp`, { email })
+        const response = await api.post(`/auth/resend-otp`, { email })
         return response.data
     } catch (error: any) {
         return rejectWithValue(error.response?.data?.message || 'An error occurred while resending OTP')
@@ -149,6 +164,7 @@ const authSlice = createSlice({
                 state.loading = false
                 state.token = action.payload.token
                 state.user = action.payload.data
+                state.email = null
             })
             .addCase(fetchVerifyOtpResult.rejected, (state, action) => {
                 state.loading = false
@@ -164,6 +180,19 @@ const authSlice = createSlice({
             .addCase(fetchResendOtp.rejected, (state, action) => {
                 state.loading = false
                 state.error = action.payload as string
+            })
+            .addCase(fetchGetMeResult.fulfilled, (state, action) => {
+                state.loading = false
+                state.user = action.payload.data
+                state.authChecked = true
+            })
+            .addCase(fetchGetMeResult.pending, (state) => {
+                state.loading = true
+            })
+            .addCase(fetchGetMeResult.rejected, (state, action) => {
+                state.loading = false
+                state.error = action.payload as string
+                state.authChecked = true
             })
 
     }

@@ -4,15 +4,18 @@ import logoImg from '../images/logo.png'
 import textImg from '../images/text.png'
 import SearchIcon from '@mui/icons-material/Search'
 import PersonIcon from '@mui/icons-material/Person'
-import { useState } from 'react'
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import DarkModeIcon from '@mui/icons-material/DarkMode'
 import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import type { RootState } from '../redux/store'
+import { CircularProgress } from '@mui/material'
+
 
 
 function Header() {
-    const [isLoggedUser, setIsLoggedUser] = useState(false)
+    const { user, authChecked } = useSelector((state: RootState) => state.auth)
     const navigate = useNavigate()
 
     return (
@@ -37,17 +40,19 @@ function Header() {
                         <DarkModeIcon className="header-icon" />
                     </div>
 
-                    {!isLoggedUser ? (
+                    {authChecked ? (!user ? (
                         <div className="login-button-wrapper">
                             <PersonIcon className="person-icon" />
-                            <button className="login-register-button" onClick={() => {
-                                navigate('/Register')
-                            }}>Login/Register</button>
+                            <button className="login-register-button" onClick={() => navigate('/register')}>
+                                Login/Register
+                            </button>
                         </div>
                     ) : (
                         <Avatar className="avatar" alt="your profile" sx={{ bgcolor: 'deepskyblue', width: 45, height: 45 }}>
-                            H
+                            {user.name[0]}
                         </Avatar>
+                    )) : (
+                        <CircularProgress size={24} />
                     )}
                 </div>
             </div>
