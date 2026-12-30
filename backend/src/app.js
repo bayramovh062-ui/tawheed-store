@@ -17,7 +17,7 @@ const app = express()
 app.use(helmet())
 app.use(cors({
     origin: env.CLIENT_URL,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
 }))
 app.use(express.json({ limit: '300kb' }))
 app.use('/api/auth', authRoutes)

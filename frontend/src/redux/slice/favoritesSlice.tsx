@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import axios from "axios"
 import type { productType } from "./productSlice"
+import api from '../../api/axiosClient'
+
 
 export interface favorite {
     id: number,
@@ -23,12 +24,7 @@ export const favoriteState: favoriteStateType = {
 
 export const fetchFavorites = createAsyncThunk('get/favorites', async (userId: number, { rejectWithValue }) => {
     try {
-        const token = localStorage.getItem('token');
-        const response = await axios.get(`http://localhost:5000/api/favorites/${userId}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        })
+        const response = await api.get(`api/favorites/${userId}`)
         return response.data.favorites
     } catch (error: any) {
         return rejectWithValue(error.response?.data?.message || 'An error occuried while getting favorites')

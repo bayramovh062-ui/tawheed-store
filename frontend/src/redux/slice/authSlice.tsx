@@ -4,7 +4,7 @@
 // }
 
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import axios from "axios"
+import api from '../../api/axiosClient'
 
 export interface user {
     id: number,
@@ -46,7 +46,7 @@ export interface registerDataCredentials {
 
 export const fetchLoginResult = createAsyncThunk('post/login', async (credentials: loginCredentials, { rejectWithValue }) => {
     try {
-        const response = await axios.post(`http://localhost:5000/api/auth/login`, credentials)
+        const response = await api.post('/auth/login', credentials)
 
         if (response.data.token) {
             localStorage.setItem('token', response.data.token)
@@ -62,12 +62,14 @@ export const fetchLoginResult = createAsyncThunk('post/login', async (credential
 
 export const fetchRegisterResult = createAsyncThunk('post/register', async (registerData: registerDataCredentials, { rejectWithValue, }) => {
     try {
-        const response = await axios.post(`http://localhost:5000/api/auth/register`, {
+
+        const registerDetails = {
             name: registerData.firstName,
             last_name: registerData.lastName,
             email: registerData.email,
             password: registerData.password
-        })
+        }
+        const response = await api.post('/auth/register', registerDetails)
         return response.data
 
     } catch (error: any) {
@@ -82,7 +84,7 @@ export interface verifyOtpCredentials {
 
 export const fetchVerifyOtpResult = createAsyncThunk('post/verify-otp', async (verifyOtpData: verifyOtpCredentials, { rejectWithValue }) => {
     try {
-        const response = await axios.post(`http://localhost:5000/api/auth/verify-otp`, verifyOtpData)
+        const response = await api.post(`auth/verify-otp`, verifyOtpData)
         if (response.data.token) {
             localStorage.setItem('token', response.data.token)
         }
@@ -94,7 +96,7 @@ export const fetchVerifyOtpResult = createAsyncThunk('post/verify-otp', async (v
 
 export const fetchResendOtp = createAsyncThunk('post/resend-otp', async (email: string, { rejectWithValue }) => {
     try {
-        const response = await axios.post(`http://localhost:5000/api/auth/resend-otp`, { email })
+        const response = await api.post(`auth/resend-otp`, { email })
         return response.data
     } catch (error: any) {
         return rejectWithValue(error.response?.data?.message || 'An error occurred while resending OTP')

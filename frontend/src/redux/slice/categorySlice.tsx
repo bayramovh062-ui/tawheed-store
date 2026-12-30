@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import axios from 'axios'
+import api from '../../api/axiosClient'
+
 
 export type category = {
     id: number,
@@ -21,7 +22,7 @@ const initialState: categoryStateType = {
 
 export const fetchCategoriesFromBackend = createAsyncThunk('category/getCategories', async (_, { rejectWithValue }) => {
     try {
-        const response = await axios.get('http://localhost:5000/api/categories')
+        const response = await api.get('api/categories')
         return response.data.categories
     } catch (err: any) {
         return rejectWithValue(err.response?.data?.message || 'An error occuried while getting categories')

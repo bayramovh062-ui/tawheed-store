@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import axios from 'axios'
+import api from '../../api/axiosClient'
+
 
 export interface productType {
     id: number,
@@ -26,7 +27,7 @@ const initialState: productStateType = {
 
 export const fetchProducts = createAsyncThunk('get/prodcuts', async (_, { rejectWithValue }) => {
     try {
-        const response = await axios.get('http://localhost:5000/api/products')
+        const response = await api.get('api/products')
         return response.data.products
     } catch (error: any) {
         return rejectWithValue(error.response?.data?.message || 'An error occuried while getting products')
